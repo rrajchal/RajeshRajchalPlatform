@@ -4,10 +4,12 @@ import com.rajeshrajchal.platform.dto.PersonRequest;
 import com.rajeshrajchal.platform.dto.PersonResponse;
 import com.rajeshrajchal.platform.service.PersonService;
 import jakarta.validation.Valid;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@ConditionalOnProperty(name = "platform.people-enabled", havingValue = "true")
 @RestController
 @RequestMapping("/api/people")
 public class PersonController {

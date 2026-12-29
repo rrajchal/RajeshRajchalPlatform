@@ -6,6 +6,7 @@ import com.rajeshrajchal.platform.model.Person;
 import com.rajeshrajchal.platform.repository.PersonRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -52,6 +53,7 @@ public class PersonService {
         return toResponse(savedPerson);
     }
 
+    @Transactional
     public PersonResponse updatePerson(Long id, PersonRequest request) {
 
         Person existingPerson = personRepository.findById(id)
@@ -65,12 +67,14 @@ public class PersonService {
         existingPerson.setFirstName(request.getFirstName());
         existingPerson.setLastName(request.getLastName());
         existingPerson.setEmail(request.getEmail());
+        existingPerson.setPhoneNumber(request.getPhoneNumber());
 
         Person updatedPerson = personRepository.save(existingPerson);
 
         return toResponse(updatedPerson);
     }
 
+    @Transactional
     public void deletePerson(Long id) {
 
         Person person = personRepository.findById(id)
