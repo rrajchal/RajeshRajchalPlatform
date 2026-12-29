@@ -47,9 +47,13 @@ git status --short
 read -r -p "Type deploy to switch production to $id: " answer
 [[ $answer == deploy ]] || exit 1
 digest=$(sha256sum "$package/SHA256SUMS" | cut -d ' ' -f1)
-# Keep upload paths relative to the SSH user's home. Refuse an existing directory.
-ssh "$server" "mkdir -m 700 stage-$id"
-scp -r "$package/backend" "$package/frontend" "$package/SHA256SUMS" "$server:stage-$id/"
+# Stream binary data without a terminal. Only extract into a fresh private directory.
+echo "Uploading $id over SSH..."
+if ! tar -C "$package" -cf - backend frontend SHA256SUMS |
+    ssh -T "$server" "mkdir -m 700 stage-$id && cd stage-$id && tar -xf - && sha256sum -c SHA256SUMS"; then
+    echo "Upload or verification failed. Activation skipped. Retry with ./deploy.sh." >&2
+    exit 1
+fi
 # Pass the locally reviewed script as a single quoted argument. Reserve stdin for sudo.
 script=$(tr -d '\r' < release.sh)
 script=${script//\'/\'\\\'\'}

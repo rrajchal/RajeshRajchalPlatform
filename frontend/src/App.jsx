@@ -12,7 +12,7 @@ function App() {
   return (
     <main>
       <span className="label">Software engineer</span>
-      <h1>Hello, I'm Rajesh Rajchal</h1>
+      <h1>Hello, I'm Rajesh Rajchal.</h1>
       <p>Welcome to my personal website.</p>
       <section aria-label="API connection">
         <button onClick={connect} disabled={status === 'checking'}>

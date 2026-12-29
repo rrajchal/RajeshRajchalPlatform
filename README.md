@@ -51,7 +51,7 @@ In production Nginx serves the built frontend and proxies only /api/health to Sp
 
 Use the project root on Windows. Run `(cd frontend && npm ci)` after a fresh checkout or a lockfile
 change to synchronize installed dependencies. Git Bash needs Java 21 available to Gradle, Node,
-npm, ssh and scp. The deployment uses the local working tree, including uncommitted source edits.
+npm, ssh and tar. The deployment uses the local working tree, including uncommitted source edits.
 Review `git status --short`, both scripts and frontend public assets before publishing.
 
 ```bash
@@ -68,7 +68,9 @@ For a live deployment run `./deploy.sh`. It repeats the local checks and asks yo
 `deploy` before connecting to portfolio-deploy on your home network. SSH and sudo may prompt
 separately. Use the server's usual verified SSH host key. No passwords belong in the scripts.
 
-1. The script uploads the JAR, frontend and manifest into a new private ~/stage-release-* directory.
+1. The script streams the JAR, frontend and manifest through SSH using tar. Ubuntu extracts them
+   into a new private ~/stage-release-* directory and verifies the hashes. If transfer fails,
+   activation is skipped. Rerun ./deploy.sh to use a fresh directory. Partial uploads stay in staging.
 2. SSH runs the local release.sh helper via sudo on Ubuntu. It uses flock to serialize activation,
    records the current release and verifies the installed files under /opt/rajeshrajchal/releases.
 3. It switches /opt/rajeshrajchal/current atomically and restarts rajeshrajchal-backend. Expect
