@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { checkApi } from './api.js'
 import Background from './resume/Background.jsx'
-import resumePdf from './resume/Resume_Rajesh-Rajchal.pdf'
 import portrait from './assets/rajesh.jpg'
+
+const resumePdf = Object.values(import.meta.glob('./resume/Resume_Rajesh-Rajchal.pdf', {
+  eager: true, import: 'default', query: '?url',
+}))[0]
 
 const pages = { '/': 'Home', '/applications': 'Applications', '/projects': 'Projects', '/resume': 'Resume', '/contact': 'Contact' }
 const tools = [
@@ -75,7 +78,7 @@ function Content({ path, tool }) {
     case '/projects': return <Projects/>
     case '/resume': return <>
       <div className="resume"><div><small>Software engineer · Colorado</small><h1>Rajesh Rajchal</h1></div>
-        <a className="button" href={resumePdf} target="_blank" rel="noopener">Print / Save PDF ↗</a></div>
+        {resumePdf && <a className="button" href={resumePdf} target="_blank" rel="noopener">Print / Save PDF ↗</a>}</div>
       <Background full/>
     </>
     case '/contact': return <section>

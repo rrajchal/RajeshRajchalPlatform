@@ -1,5 +1,22 @@
 # RajeshRajchalPlatform
 
+## Private configuration
+
+On each development machine run `git config --local core.hooksPath .githooks`.
+Run `node check-private.mjs` to check the Git index before committing. This is a
+heuristic check. Review the staged diff as well, including binary files and metadata.
+Never put credentials in client code, VITE_ variables, public assets or build inputs.
+
+For deployment create a Host entry named `portfolio-deploy` in your personal
+`~/.ssh/config`. Set HostName and User there. Use the SSH password prompt or an
+SSH agent. The Linux helper resolves the staging directory from the sudo caller
+and inherits the backend group from the last installed JAR.
+
+The optional local file `frontend/src/resume/Resume_Rajesh-Rajchal.pdf` is ignored
+by Git but **public when built and deployed**. Use a copy approved for publication.
+Without it the PDF link is omitted. Back up local databases and documents outside
+the checkout before switching branches or pulling changes that untrack these files.
+
 ## Windows development
 
 Use a Java 21 toolchain and Node.js 22.24 or 24. The Gradle wrapper and npm lockfile pin the build inputs.
@@ -55,17 +72,16 @@ npm, ssh and tar. The deployment uses the local working tree, including uncommit
 Review `git status --short`, both scripts and frontend public assets before publishing.
 
 ```bash
-cd /d/1Website/RajeshRajchalPlatform
 ./deploy.sh --check
 ```
 
 `--check` runs the backend tests and bootJar task, then frontend tests and the Vite build.
 It verifies SHA-256 hashes under an ignored build/release-* directory and exits before SSH.
-Expect four OK lines for the current app and a verified package path. Each run creates a fresh
+Expect a verified package path. Each run creates a fresh
 package. Never put secrets or development data into frontend/public or Vite client variables.
 
 For a live deployment run `./deploy.sh`. It repeats the local checks and asks you to type
-`deploy` before connecting to portfolio-deploy on your home network. SSH and sudo may prompt
+`deploy` before connecting to the private SSH alias `portfolio-deploy`. SSH and sudo may prompt
 separately. Use the server's usual verified SSH host key. No passwords belong in the scripts.
 
 1. The script streams the JAR, frontend and manifest through SSH using tar. Ubuntu extracts them
@@ -82,7 +98,10 @@ separately. Use the server's usual verified SSH host key. No passwords belong in
 
 The server must already have the release layout, service account, Nginx and systemd units.
 Cloudflare Tunnel connects to Nginx on 127.0.0.1:80. Spring Boot listens on 127.0.0.1:8080.
-The service reads /etc/rajeshrajchal/application.env and uses DATABASE_PATH.
+The service reads /etc/rajeshrajchal/application.env. Keep that file owned by root with mode 600
+when systemd loads it via EnvironmentFile. Set DATABASE_PATH there to the existing absolute database
+path outside the web root. Keep PEOPLE_API_ENABLED=false. Keep SERVER_ADDRESS on loopback and
+PORT consistent with Nginx. Store future credentials outside the repository and frontend.
 Deployment does not migrate or back up data. Keep schema changes compatible with the fallback release.
 Local packages, remote staging copies and installed releases are retained. Monitor disk use.
 

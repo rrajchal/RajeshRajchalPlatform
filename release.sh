@@ -5,7 +5,9 @@ id=$1
 digest=$2
 [[ $id =~ ^release-[a-zA-Z0-9]{8}$ && $digest =~ ^[0-9a-f]{64}$ ]]
 base=/opt/rajeshrajchal
-stage=/home/DEPLOY_USER/stage-$id
+deploy_home=$(getent passwd "${SUDO_UID:?Run through sudo}" | cut -d: -f6)
+[[ $deploy_home == /* && $deploy_home != / ]]
+stage=$deploy_home/stage-$id
 target=$base/releases/$id
 service=rajeshrajchal-backend
 umask 022
@@ -24,7 +26,7 @@ printf '%s  SHA256SUMS\n' "$digest" | sha256sum -c -
 sha256sum -c SHA256SUMS
 find backend frontend -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum -b | cmp - SHA256SUMS
 [[ -s frontend/index.html && -s backend/app.jar ]]
-chgrp APP_GROUP backend/app.jar
+chgrp --reference="$previous/backend/app.jar" backend/app.jar
 chmod 640 backend/app.jar
 find frontend -type d -exec chmod 755 {} +
 find frontend -type f -exec chmod 644 {} +

@@ -42,7 +42,7 @@ cp -R frontend/dist "$package/frontend"
 echo "Verified local package: $package"
 [[ $mode == check ]] && exit 0
 
-echo "Deploying the current working tree to $server. Review any local changes."
+echo "Deploying the current working tree to $server. Review changes including any local public resume PDF."
 git status --short
 read -r -p "Type deploy to switch production to $id: " answer
 [[ $answer == deploy ]] || exit 1
